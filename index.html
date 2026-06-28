@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AC — Dual Listing: NYC / HK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1420;
+    --ink-2:#171F30;
+    --parchment:#F7F4EC;
+    --parchment-2:#EFEAdb;
+    --teal:#1B6E64;
+    --teal-deep:#134f48;
+    --copper:#B5582E;
+    --copper-deep:#8a4123;
+    --text-dark:#1A1E27;
+    --text-mute:#5b5e66;
+    --ivory:#F3F1E9;
+    --ivory-mute:#b9bcc4;
+    --line:#d8d2c0;
+    --line-dark:#2a3147;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--parchment);
+    color:var(--text-dark);
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    line-height:1.55;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  h1,h2,h3,.serif{font-family:'Source Serif 4', serif;}
+
+  /* ---------- TICKER ---------- */
+  .ticker{
+    position:sticky; top:0; z-index:50;
+    background:var(--ink);
+    border-bottom:1px solid var(--line-dark);
+    padding:10px 0;
+    overflow:hidden;
+  }
+  .ticker-inner{
+    display:flex; align-items:center; gap:28px;
+    max-width:1100px; margin:0 auto; padding:0 24px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px;
+    color:var(--ivory-mute);
+    white-space:nowrap; overflow-x:auto;
+  }
+  .ticker-item{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+  .ticker-sym{font-weight:500; letter-spacing:0.03em;}
+  .ticker-sym.nyc{color:#5BD6C4;}
+  .ticker-sym.hk{color:#E89A6C;}
+  .ticker-val{color:var(--ivory);}
+  .ticker-chg{font-size:11px;}
+  .up{color:#6FCF97;}
+  .flat{color:#C9A66B;}
+  .ticker-sep{color:var(--line-dark);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:var(--ink);
+    color:var(--ivory);
+    padding:72px 24px 56px;
+    position:relative;
+    border-bottom:1px solid var(--line-dark);
+  }
+  .hero-inner{max-width:1100px; margin:0 auto;}
+  .hero-eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--ivory-mute); margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero-eyebrow .dot{width:6px; height:6px; border-radius:50%; background:#6FCF97; box-shadow:0 0 0 3px rgba(111,207,151,0.18);}
+  .hero h1{
+    font-size:clamp(34px, 5vw, 54px);
+    font-weight:600;
+    line-height:1.08;
+    max-width:780px;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 em{font-style:italic; color:#9fd9ce; font-weight:500;}
+  .hero-sub{
+    margin-top:20px; max-width:620px;
+    font-size:16px; color:var(--ivory-mute); line-height:1.65;
+  }
+  .listing-row{
+    display:flex; gap:14px; margin-top:36px; flex-wrap:wrap;
+  }
+  .listing{
+    flex:1; min-width:230px;
+    border:1px solid var(--line-dark);
+    border-radius:2px;
+    padding:16px 18px;
+    background:rgba(255,255,255,0.02);
+  }
+  .listing-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
+  .listing-tag{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em;}
+  .listing.nyc-l .listing-tag{color:#5BD6C4;}
+  .listing.hk-l .listing-tag{color:#E89A6C;}
+  .listing-status{font-family:'IBM Plex Mono', monospace; font-size:10px; padding:2px 8px; border-radius:10px;}
+  .status-primary{background:rgba(91,214,196,0.15); color:#5BD6C4;}
+  .status-parallel{background:rgba(232,154,108,0.15); color:#E89A6C;}
+  .listing-desc{font-size:13px; color:var(--ivory-mute); line-height:1.5;}
+
+  /* ---------- SECTION SCAFFOLD ---------- */
+  section{max-width:1100px; margin:0 auto; padding:64px 24px;}
+  .section-head{margin-bottom:36px; display:flex; align-items:baseline; gap:16px; flex-wrap:wrap;}
+  .section-num{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-mute);}
+  .section-head h2{font-size:28px; font-weight:600; letter-spacing:-0.01em;}
+  .section-rule{height:1px; background:var(--line); flex:1; min-width:40px;}
+  .section-note{
+    font-size:14px; color:var(--text-mute); max-width:680px; margin-bottom:32px; line-height:1.65;
+  }
+  .section-note strong{color:var(--text-dark); font-weight:600;}
+
+  /* ---------- NORTH STAR ---------- */
+  .northstar{background:var(--parchment-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .ns-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:48px;}
+  .ns-goal{font-family:'Source Serif 4', serif; font-size:22px; font-weight:500; line-height:1.4; color:var(--text-dark);}
+  .ns-goal .accent{color:var(--teal);}
+  .ns-facts{display:flex; flex-direction:column; gap:14px;}
+  .ns-fact{display:flex; gap:12px; align-items:baseline; border-bottom:1px solid var(--line); padding-bottom:12px;}
+  .ns-fact:last-child{border-bottom:none;}
+  .ns-fact-label{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--text-mute); width:130px; flex-shrink:0; text-transform:uppercase; letter-spacing:0.05em;}
+  .ns-fact-val{font-size:13.5px; color:var(--text-dark);}
+
+  /* ---------- TRACK TABS ---------- */
+  .track-toggle{display:flex; gap:0; margin-bottom:0; border-bottom:2px solid var(--line);}
+  .track-btn{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.04em;
+    padding:12px 20px; cursor:pointer; background:none; border:none;
+    color:var(--text-mute); position:relative; top:2px;
+    border-bottom:2px solid transparent;
+  }
+  .track-btn.active.nyc-active{color:var(--teal); border-bottom-color:var(--teal); font-weight:600;}
+  .track-btn.active.hk-active{color:var(--copper); border-bottom-color:var(--copper); font-weight:600;}
+  .track-panel{display:none; padding-top:32px;}
+  .track-panel.active{display:block;}
+
+  /* ---------- TIER CARDS ---------- */
+  .tier{margin-bottom:28px;}
+  .tier-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap;}
+  .tier-title{font-size:16px; font-weight:600; color:var(--text-dark);}
+  .tier-title .n{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-mute); margin-right:8px;}
+  .tier-effort{font-family:'IBM Plex Mono', monospace; font-size:10px; padding:3px 9px; border-radius:10px; white-space:nowrap;}
+  .tier-desc{font-size:13px; color:var(--text-mute); margin-bottom:14px; max-width:640px;}
+
+  .firm-table{width:100%; border-collapse:collapse;}
+  .firm-table tr{border-bottom:1px solid var(--line);}
+  .firm-table tr:last-child{border-bottom:none;}
+  .firm-table td{padding:11px 10px; vertical-align:top; font-size:13px;}
+  .firm-table td:first-child{padding-left:0;}
+  .firm-name{font-weight:600; color:var(--text-dark);}
+  .firm-tag{font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--teal); font-weight:400; margin-left:6px;}
+  .firm-tag.copper{color:var(--copper);}
+  .firm-role{font-size:12px; color:var(--text-mute); margin-top:2px;}
+  .firm-meta{font-family:'IBM Plex Mono', monospace; font-size:10.5px; white-space:nowrap; text-align:right;}
+  .pill{display:inline-block; padding:2px 8px; border-radius:9px; margin-left:5px;}
+  .pill-good{background:#E2EFE5; color:#2E7D4F;}
+  .pill-mid{background:#FBEFD9; color:#9A6B1E;}
+  .pill-soft{background:#F2EFE6; color:#7a766a;}
+
+  .fnote-row td{padding-top:0; padding-bottom:14px;}
+  .fnote{font-size:12px; color:var(--text-mute); background:var(--parchment-2); border-left:2px solid var(--line); padding:8px 12px; line-height:1.55;}
+  .fnote strong{color:var(--text-dark);}
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{position:relative; padding-left:28px; border-left:1px solid var(--line);}
+  .tl-item{position:relative; padding-bottom:34px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-dot{position:absolute; left:-33px; top:3px; width:9px; height:9px; border-radius:50%; background:var(--teal); border:2px solid var(--parchment);}
+  .tl-month{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-mute); margin-bottom:4px; letter-spacing:0.04em;}
+  .tl-title{font-size:15px; font-weight:600; margin-bottom:8px;}
+  .tl-tasks{list-style:none; display:flex; flex-direction:column; gap:6px;}
+  .tl-tasks li{font-size:13px; color:var(--text-mute); padding-left:16px; position:relative; line-height:1.5;}
+  .tl-tasks li::before{content:"–"; position:absolute; left:0; color:var(--line);}
+
+  /* ---------- NARRATIVE / POSITIONING ---------- */
+  .narr-grid{display:flex; flex-direction:column; gap:16px;}
+  .narr-card{border:1px solid var(--line); padding:18px 20px; background:#fff;}
+  .narr-q{font-size:14px; font-weight:600; margin-bottom:8px; display:flex; gap:10px;}
+  .narr-q .qmark{font-family:'Source Serif 4', serif; color:var(--teal); font-size:18px; line-height:1;}
+  .narr-a{font-size:13.5px; color:var(--text-mute); line-height:1.65; padding-left:28px;}
+
+  /* ---------- TECH PREP ---------- */
+  .skill-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:16px;}
+  .skill-card{border:1px solid var(--line); padding:18px 20px; background:#fff;}
+  .skill-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
+  .skill-name{font-size:14.5px; font-weight:600;}
+  .skill-prio{font-family:'IBM Plex Mono', monospace; font-size:10px; padding:2px 8px; border-radius:9px;}
+  .skill-body{font-size:12.5px; color:var(--text-mute); line-height:1.6;}
+  .skill-body strong{color:var(--text-dark);}
+  .skill-resource{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--teal); margin-top:8px;}
+
+  .callout{
+    margin-top:24px; padding:16px 20px; background:var(--ink); color:var(--ivory);
+    font-size:13px; line-height:1.65; border-left:3px solid var(--copper);
+  }
+  .callout strong{color:#fff;}
+
+  /* ---------- HK LOGIC PATHS ---------- */
+  .path-list{display:flex; flex-direction:column; gap:14px;}
+  .path-card{display:flex; gap:16px; border:1px solid var(--line); padding:16px 18px; background:#fff;}
+  .path-num{
+    font-family:'IBM Plex Mono', monospace; font-size:13px; font-weight:600;
+    width:30px; height:30px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; color:#fff;
+  }
+  .path-title{font-size:14px; font-weight:600; margin-bottom:5px;}
+  .path-body{font-size:13px; color:var(--text-mute); line-height:1.6;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--ink); color:var(--ivory-mute);
+    padding:40px 24px; text-align:center;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.05em;
+  }
+
+  @media (max-width:760px){
+    .ns-grid{grid-template-columns:1fr; gap:28px;}
+    .skill-grid{grid-template-columns:1fr;}
+    .listing-row{flex-direction:column;}
+    .hero{padding:56px 20px 44px;}
+    section{padding:48px 18px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker">
+  <div class="ticker-inner" id="tickerStrip">
+    <div class="ticker-item"><span class="ticker-sym nyc">AC:NYC</span><span class="ticker-val">PRIMARY</span><span class="ticker-chg up">GOAL #1</span></div>
+    <span class="ticker-sep">/</span>
+    <div class="ticker-item"><span class="ticker-sym hk">AC:HK</span><span class="ticker-val">PARALLEL</span><span class="ticker-chg flat">SAFETY NET ▲</span></div>
+    <span class="ticker-sep">|</span>
+    <div class="ticker-item"><span class="ticker-val">JPM AM HK · AI Strategy + Active ETF APAC</span></div>
+    <span class="ticker-sep">|</span>
+    <div class="ticker-item"><span class="ticker-val">F-1 → STEM OPT, 3yr runway</span></div>
+    <span class="ticker-sep">|</span>
+    <div class="ticker-item"><span class="ticker-val">Return-offer base rate: 3/8 → 6 seats this cycle</span></div>
+    <span class="ticker-sep">|</span>
+    <div class="ticker-item"><span class="ticker-sym" style="color:#C9A66B;">AC:2+2</span><span class="ticker-val">DEFERRED MBA</span><span class="ticker-chg flat">INSURANCE, NOT A RACE</span></div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><span class="dot"></span>DUAL LISTING — PROSPECTUS · JUNE 2026</div>
+    <h1>One candidate, <em>two exchanges.</em><br>New York is the listing. Hong Kong is the float.</h1>
+    <p class="hero-sub">A full-time recruiting plan built around JPM Asset Management's AI Strategy desk and an active-ETF expansion project across APAC — run as two parallel markets rather than a single bet, with Hong Kong upgraded to a real track once visa friction disappeared entirely.</p>
+
+    <div class="listing-row">
+      <div class="listing nyc-l">
+        <div class="listing-top"><span class="listing-tag mono">NYC</span><span class="listing-status status-primary">PRIMARY</span></div>
+        <div class="listing-desc">AI / data / ETF-product roles. Networking-led, STEM OPT visa path, highest ceiling, most hours.</div>
+      </div>
+      <div class="listing hk-l">
+        <div class="listing-top"><span class="listing-tag mono">HK</span><span class="listing-status status-parallel">PARALLEL</span></div>
+        <div class="listing-desc">Same story, zero visa friction (HK passport). AM/data lane is securable; IB/Markets is a high-leverage swing.</div>
+      </div>
+      <div class="listing hk-l" style="border-color:rgba(201,166,107,0.4);">
+        <div class="listing-top"><span class="listing-tag mono" style="color:#C9A66B;">2+2</span><span class="listing-status" style="background:rgba(201,166,107,0.15); color:#C9A66B;">INSURANCE LAYER</span></div>
+        <div class="listing-desc">Deferred MBA (HBS 2+2 / Stanford DE) applied for senior fall — runs underneath whichever job track wins, not a third race.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="northstar" style="max-width:none;">
+  <div style="max-width:1100px; margin:0 auto; padding:56px 24px;">
+    <div class="section-head"><span class="section-num mono">00</span><h2>North star</h2><div class="section-rule"></div></div>
+    <div class="ns-grid">
+      <div class="ns-goal">
+        Land a strong full-time role in New York for 2027 — ideally at the <span class="accent">intersection of AI, data, and finance</span> — while holding Hong Kong as a genuine parallel option rather than a fallback of last resort.
+      </div>
+      <div class="ns-facts">
+        <div class="ns-fact"><span class="ns-fact-label mono">Anchor story</span><span class="ns-fact-val">AI Strategy + active ETF APAC expansion, JPM AM Hong Kong</span></div>
+        <div class="ns-fact"><span class="ns-fact-label mono">NYC visa</span><span class="ns-fact-val">F-1 → STEM OPT, 3-year runway, no urgency on H-1B</span></div>
+        <div class="ns-fact"><span class="ns-fact-label mono">HK visa</span><span class="ns-fact-val">None needed — Hong Kong passport</span></div>
+        <div class="ns-fact"><span class="ns-fact-label mono">Comp floor</span><span class="ns-fact-val">$100k minimum, prioritize trajectory over peak comp</span></div>
+        <div class="ns-fact"><span class="ns-fact-label mono">Approach</span><span class="ns-fact-val">Targeted networking over mass applying</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tracks">
+  <div class="section-head"><span class="section-num mono">01</span><h2>Target tiers</h2><div class="section-rule"></div></div>
+  <p class="section-note">Two markets, same underlying story. Switch between them — the NYC tiers get the most hours; the HK tiers run in parallel at much lower marginal cost since the pitch barely changes.</p>
+
+  <div class="track-toggle">
+    <button class="track-btn active nyc-active" onclick="showTrack('nyc', this)">NYC — primary</button>
+    <button class="track-btn hk-active" onclick="showTrack('hk', this)">HK — parallel</button>
+  </div>
+
+  <div class="track-panel active" id="panel-nyc">
+
+    <div class="tier">
+      <div class="tier-head">
+        <div class="tier-title"><span class="n mono">T1</span>AI / data / product roles</div>
+        <span class="tier-effort pill-good">GO HARD</span>
+      </div>
+      <div class="tier-desc">Strongest story fit — where AI Strategy does the most work. Deepest, most tailored effort.</div>
+      <table class="firm-table">
+        <tr>
+          <td style="width:55%"><div class="firm-name">BlackRock — Aladdin <span class="firm-tag">· target ACT team</span></div><div class="firm-role">Analyst, Aladdin Client Transformation / Implementation</div></td>
+          <td class="firm-meta">low-med code<span class="pill pill-mid">moderate sponsor</span></td>
+        </tr>
+        <tr class="fnote-row"><td colspan="2"><div class="fnote"><strong>ACT specifically</strong> — bridges tech and investment workflow, exactly the translator story. 222 BU alumni already at BlackRock.</div></td></tr>
+
+        <tr>
+          <td><div class="firm-name">State Street — Alpha</div><div class="firm-role">Alpha Platform, Investment Analytics</div></td>
+          <td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td>
+        </tr>
+
+        <tr>
+          <td><div class="firm-name">Goldman Sachs AM <span class="firm-tag">· Neha = contact</span></div><div class="firm-role">GSAM technology-adjacent roles</div></td>
+          <td class="firm-meta">medium code<span class="pill pill-good">strong sponsor</span></td>
+        </tr>
+        <tr class="fnote-row"><td colspan="2"><div class="fnote">Target <strong>GSAM</strong> specifically — core Analyst Program is 250k+ applicants for ~2,900 spots.</div></td></tr>
+
+        <tr>
+          <td><div class="firm-name">Bloomberg</div><div class="firm-role">Financial Solutions, Analytics & data</div></td>
+          <td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td>
+        </tr>
+        <tr>
+          <td><div class="firm-name">MSCI</div><div class="firm-role">Research, Analytics, Client Coverage</div></td>
+          <td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td>
+        </tr>
+        <tr>
+          <td><div class="firm-name">LSEG <span class="firm-tag">· Jimin panel angle</span></div><div class="firm-role">Data Solutions, Market Analytics</div></td>
+          <td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head">
+        <div class="tier-title"><span class="n mono">T2</span>AM firms with a real ETF / product angle</div>
+        <span class="tier-effort pill-good">GO HARD</span>
+      </div>
+      <div class="tier-desc">The active-ETF APAC project is a direct, credible hook here — not just the AI angle.</div>
+      <table class="firm-table">
+        <tr>
+          <td><div class="firm-name">BlackRock — iShares <span class="firm-tag">· ETF angle</span></div><div class="firm-role">ETF Product Strategy, iShares Capital Markets</div></td>
+          <td class="firm-meta">low code<span class="pill pill-mid">moderate sponsor</span></td>
+        </tr>
+        <tr>
+          <td><div class="firm-name">State Street — SPDR <span class="firm-tag">· ETF angle</span></div><div class="firm-role">ETF Product, SPDR business</div></td>
+          <td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td>
+        </tr>
+        <tr>
+          <td><div class="firm-name">PIMCO</div><div class="firm-role">Product Strategy, Active ETF / Fixed Income</div></td>
+          <td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td>
+        </tr>
+        <tr>
+          <td><div class="firm-name">AllianceBernstein</div><div class="firm-role">Product Management, Investment Strategy</div></td>
+          <td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head">
+        <div class="tier-title"><span class="n mono">T3</span>Volume + safety — finance data firms</div>
+        <span class="tier-effort pill-soft">STEADY</span>
+      </div>
+      <div class="tier-desc">Highest hit rate, friendliest sponsorship. Broad, real effort — not an afterthought.</div>
+      <table class="firm-table">
+        <tr><td><div class="firm-name">FactSet <span class="firm-tag">· high odds</span></div><div class="firm-role">Consulting Analyst, Client Solutions</div></td><td class="firm-meta">very low code<span class="pill pill-good">confirmed</span></td></tr>
+        <tr><td><div class="firm-name">Morningstar</div><div class="firm-role">Research Analyst, Data Analyst</div></td><td class="firm-meta">very low code<span class="pill pill-good">strong sponsor</span></td></tr>
+        <tr><td><div class="firm-name">S&amp;P Global</div><div class="firm-role">Market Intelligence, Ratings</div></td><td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td></tr>
+      </table>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head">
+        <div class="tier-title"><span class="n mono">T4</span>Worth applying — banks &amp; AM, sponsorship confirmed</div>
+        <span class="tier-effort pill-mid">APPLY</span>
+      </div>
+      <div class="tier-desc">STEM OPT runs off your CS degree's CIP code, not the job title — these are real options on fit and interview style, not blocked by visa.</div>
+      <table class="firm-table">
+        <tr><td><div class="firm-name">Morgan Stanley IM <span class="firm-tag">· legit AM track</span></div><div class="firm-role">Investment Mgmt Analyst — equity, fixed income</div></td><td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td></tr>
+        <tr><td><div class="firm-name">Citi</div><div class="firm-role">Services / Technology tracks (not generic banking)</div></td><td class="firm-meta">low-med code<span class="pill pill-good">strong sponsor</span></td></tr>
+        <tr><td><div class="firm-name">Bank of America</div><div class="firm-role">GWIM data/strategy roles, not core IB</div></td><td class="firm-meta">low-med code<span class="pill pill-good">strong sponsor</span></td></tr>
+        <tr><td><div class="firm-name">Mizuho / Nomura</div><div class="firm-role">Banking analyst tracks</div></td><td class="firm-meta">medium code<span class="pill pill-good">reliable</span></td></tr>
+      </table>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head">
+        <div class="tier-title"><span class="n mono">T5</span>Hold — already applied / lottery tickets</div>
+        <span class="tier-effort pill-mid">HOLD</span>
+      </div>
+      <div class="tier-desc">Highest starting pay, lowest hit rate for this profile. Maintain — don't reinvest fresh energy.</div>
+      <table class="firm-table">
+        <tr><td><div class="firm-name">Macquarie — MAM</div><div class="firm-role">Real assets, credit, equities</div></td><td class="firm-meta">low code<span class="pill pill-good">strong sponsor</span></td></tr>
+        <tr><td><div class="firm-name">Millennium <span class="firm-tag">· applied, Caliper done</span></div><div class="firm-role">Equities Analyst Program</div></td><td class="firm-meta">$125–135k</td></tr>
+        <tr><td><div class="firm-name">Point72 <span class="firm-tag">· apply ~Jun 20</span></div><div class="firm-role">Academy Investment Analyst</div></td><td class="firm-meta">$125k</td></tr>
+        <tr><td><div class="firm-name">Balyasny <span class="firm-tag">· applied</span></div><div class="firm-role">Catalyst Equities Grad Program</div></td><td class="firm-meta">$140k</td></tr>
+        <tr><td><div class="firm-name">Insight Partners / BCG / Bain / BNP <span class="firm-tag">· applied</span></div><div class="firm-role">Various</div></td><td class="firm-meta">filed</td></tr>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="track-panel" id="panel-hk">
+
+    <div class="tier">
+      <div class="tier-head">
+        <div class="tier-title" style="color:var(--copper-deep)"><span class="n mono">H1</span>Securable — AM / data roles in HK</div>
+        <span class="tier-effort" style="background:#FBE3D3; color:var(--copper-deep);">GO HARD</span>
+      </div>
+      <div class="tier-desc">Same story as NYC, hired directly full-time rather than through a tiny return-offer funnel. Zero visa friction. The most controllable HK target.</div>
+      <table class="firm-table">
+        <tr><td><div class="firm-name">BlackRock HK <span class="firm-tag copper">· Aladdin / iShares APAC</span></div><div class="firm-role">Aladdin Business APAC, iShares ETF Capital Markets</div></td><td class="firm-meta">low-med code<span class="pill pill-good">no visa needed</span></td></tr>
+        <tr><td><div class="firm-name">State Street HK <span class="firm-tag copper">· Alpha / SPDR</span></div><div class="firm-role">Alpha Platform APAC, SPDR ETF</div></td><td class="firm-meta">low code<span class="pill pill-good">no visa needed</span></td></tr>
+        <tr><td><div class="firm-name">Goldman Sachs AM HK <span class="firm-tag copper">· Neha contact transfers</span></div><div class="firm-role">GSAM technology-adjacent roles</div></td><td class="firm-meta">medium code<span class="pill pill-good">no visa needed</span></td></tr>
+        <tr><td><div class="firm-name">PIMCO HK <span class="firm-tag copper">· ETF angle</span></div><div class="firm-role">Product Strategy, Active ETF</div></td><td class="firm-meta">low code<span class="pill pill-good">no visa needed</span></td></tr>
+        <tr><td><div class="firm-name">AllianceBernstein HK</div><div class="firm-role">Product Management, Investment Strategy</div></td><td class="firm-meta">low code<span class="pill pill-good">no visa needed</span></td></tr>
+      </table>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head">
+        <div class="tier-title" style="color:var(--copper-deep)"><span class="n mono">H2</span>High-leverage swing — IB / Markets in HK</div>
+        <span class="tier-effort" style="background:#FBE3D3; color:var(--copper-deep);">WORTH THE SWING</span>
+      </div>
+      <div class="tier-desc">Harder funnel everywhere — 85–95% of seats globally go to returning summer interns. But the HK passport removes the one obstacle that usually sinks international candidates, and JPM brand + AKPsi/BU alumni is real leverage.</div>
+      <table class="firm-table">
+        <tr><td><div class="firm-name">Goldman Sachs HK</div><div class="firm-role">IBD or Markets, direct full-time track</div></td><td class="firm-meta">heavy technicals</td></tr>
+        <tr class="fnote-row"><td colspan="2"><div class="fnote">Top HK deal volume alongside MS and JPM. Harder path, but no visa caveat helps you stand out.</div></td></tr>
+        <tr><td><div class="firm-name">Morgan Stanley HK</div><div class="firm-role">IBD or Markets, full-time</div></td><td class="firm-meta">heavy technicals</td></tr>
+        <tr><td><div class="firm-name">JPMorgan HK — Markets/IB <span class="firm-tag copper">· internal leverage</span></div><div class="firm-role">Markets / IB Analyst</div></td><td class="firm-meta">heavy technicals</td></tr>
+        <tr class="fnote-row"><td colspan="2"><div class="fnote">Internal referral from your AM team carries real weight — an easier conversation than cold-applying elsewhere.</div></td></tr>
+        <tr><td><div class="firm-name">Point72 Academy HK</div><div class="firm-role">Investment Analyst Program, HK class</div></td><td class="firm-meta">low code<span class="pill pill-soft">merit play</span></td></tr>
+        <tr><td><div class="firm-name">UBS / Citi HK</div><div class="firm-role">IBD, Markets</div></td><td class="firm-meta">heavy technicals</td></tr>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>How HK fits in:</strong> AM/data roles here cost almost nothing extra — same prep, same story, just a different office. IB/Markets is opportunistic: pursue it when a real opening or warm intro appears via the internal JPM network, rather than building a second heavy technical-prep track that competes with NYC for hours.
+    </div>
+
+  </div>
+
+</section>
+
+<section id="logic">
+  <div class="section-head"><span class="section-num mono">02</span><h2>How the two markets clear</h2><div class="section-rule"></div></div>
+  <p class="section-note">The sequencing logic across both tracks, plus the floor underneath everything.</p>
+
+  <div class="path-list">
+    <div class="path-card">
+      <div class="path-num" style="background:var(--teal)">1</div>
+      <div><div class="path-title">Primary — keep pushing NYC</div><div class="path-body">Tier 1/2 AI-data/ETF roles, networking from late June onward, JPM AM AI Strategy + active ETF APAC story as the hook. Most hours go here.</div></div>
+    </div>
+    <div class="path-card">
+      <div class="path-num" style="background:var(--copper)">2</div>
+      <div><div class="path-title">Parallel — HK AM / data roles</div><div class="path-body">Runs alongside NYC outreach using the same story and often the same firms — just the HK desks. Low marginal cost since prep barely changes.</div></div>
+    </div>
+    <div class="path-card">
+      <div class="path-num" style="background:#9A6B1E">3</div>
+      <div><div class="path-title">Opportunistic swing — HK IB / Markets</div><div class="path-body">Pursue when a real opening or warm intro appears, especially via internal JPM network or AKPsi/BU HK alumni. Reactive, not proactive — time is limited.</div></div>
+    </div>
+    <div class="path-card">
+      <div class="path-num" style="background:#7a766a">4</div>
+      <div><div class="path-title">Safety net — JPM AM HK return offer</div><div class="path-body">Still worth securing through strong performance (3/8 to 6 seats this cycle is tough but not impossible). The floor, not the plan.</div></div>
+    </div>
+    <div class="path-card">
+      <div class="path-num" style="background:#3a3d44">5</div>
+      <div><div class="path-title">Long game — M7 MBA as exit to NYC</div><div class="path-body">If 3 years in HK don't produce a NYC move on their own, an MBA is the structured way back. The deferred-MBA layer below locks this in early rather than leaving it as a someday idea.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="defermba" style="background:var(--ink); color:var(--ivory); max-width:none;">
+  <div style="max-width:1100px; margin:0 auto; padding:64px 24px;">
+    <div class="section-head"><span class="section-num mono" style="color:var(--ivory-mute);">02.5</span><h2 style="color:var(--ivory);">The insurance layer — deferred MBA</h2><div class="section-rule" style="background:var(--line-dark);"></div></div>
+    <p class="section-note" style="color:var(--ivory-mute); max-width:720px;">Not a third job to chase. A piece of optionality applied for during senior year that converts "go work in Hong Kong for a couple years" from a retreat into a structured bridge back to the US — removing H-1B lottery risk rather than just deferring it. Runs underneath whichever of NYC or HK actually wins, never competing with FT recruiting for hours right now.</p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:32px;">
+      <div style="border:1px solid var(--line-dark); padding:18px 20px; background:rgba(255,255,255,0.02);">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#C9A66B; letter-spacing:0.06em; margin-bottom:8px;">THE LOGIC</div>
+        <div style="font-size:13px; color:var(--ivory-mute); line-height:1.65;">Lock in MBA admission senior year → work HK for ~2 years (zero visa friction, HK passport) building real APAC buy-side experience → matriculate, which becomes the re-entry point into the US. A top MBA is a far easier, more sponsorship-friendly hire than a fresh OPT undergrad — sidesteps the lottery problem the NYC track is built around.</div>
+      </div>
+      <div style="border:1px solid var(--line-dark); padding:18px 20px; background:rgba(255,255,255,0.02);">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#C9A66B; letter-spacing:0.06em; margin-bottom:8px;">CONFIRMED ELIGIBILITY</div>
+        <div style="font-size:13px; color:var(--ivory-mute); line-height:1.65;">Graduating May 2027 falls in the Oct 2026–Sept 2027 window for the cycle with a ~April 2027 deadline — verified directly against HBS 2+2 and Stanford GSB Deferred Enrollment official pages (fetched June 2026). Applications open ~December 2026, exactly senior spring as expected.</div>
+      </div>
+    </div>
+
+    <div class="timeline" style="border-left-color:var(--line-dark);">
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#C9A66B; border-color:var(--ink);"></div>
+        <div class="tl-month mono" style="color:var(--ivory-mute);">NOW — LATE SUMMER 2026</div>
+        <div class="tl-title" style="color:var(--ivory);">FT recruiting stays priority #1</div>
+        <ul class="tl-tasks">
+          <li style="color:var(--ivory-mute);">No 2+2 prep competes with BCG, Macquarie, BlackRock ACT, Point72, or the JPM return-offer push</li>
+          <li style="color:var(--ivory-mute);">Zero action needed on this track right now</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#C9A66B; border-color:var(--ink);"></div>
+        <div class="tl-month mono" style="color:var(--ivory-mute);">FALL 2026</div>
+        <div class="tl-title" style="color:var(--ivory);">Test prep + narrative, once recruiting settles</div>
+        <ul class="tl-tasks">
+          <li style="color:var(--ivory-mute);">Take GMAT Focus first — quant/CS/econ background plays better to its data-sufficiency/logic format than GRE verbal. Pivot to GRE only if Data Insights genuinely isn't clicking, don't burn retakes</li>
+          <li style="color:var(--ivory-mute);">Shape the "why deferral / what I'll do in HK" narrative based on whichever HK offer actually materializes (BlackRock HK, JPM AM return, etc.)</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#C9A66B; border-color:var(--ink);"></div>
+        <div class="tl-month mono" style="color:var(--ivory-mute);">DECEMBER 2026</div>
+        <div class="tl-title" style="color:var(--ivory);">Applications open</div>
+        <ul class="tl-tasks">
+          <li style="color:var(--ivory-mute);">Finalize school list — HBS 2+2, Stanford DE, verify Wharton Moelis eligibility language separately</li>
+          <li style="color:var(--ivory-mute);">Secure recommenders — likely Jimin Choi, possibly Rory Caines or Dan Watkins given ETF project visibility</li>
+          <li style="color:var(--ivory-mute);">Draft essays</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:#C9A66B; border-color:var(--ink);"></div>
+        <div class="tl-month mono" style="color:var(--ivory-mute);">APRIL 2027 → MAY 2027</div>
+        <div class="tl-title" style="color:var(--ivory);">Submit, then decision around graduation</div>
+        <ul class="tl-tasks">
+          <li style="color:var(--ivory-mute);">Deadline ~April 2027, senior spring</li>
+          <li style="color:var(--ivory-mute);">Decision lands around graduation — by which point the NYC/HK outcome is already known, sharpening the "why deferral" essay</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="background:rgba(255,255,255,0.04); border-left-color:#C9A66B;">
+      <strong>Open questions to revisit, not resolve now:</strong> whether an HK-based pre-MBA job changes the "why deferral" framing (it does, but it's solvable, not disqualifying) · whether to pursue this at all once FT outcomes are known, since it's worth being honest about whether 2+2 adds something beyond the "why not" instinct, especially given it competes for time with an already full plate · Wharton Moelis eligibility language still needs separate verification before assuming it mirrors HBS/Stanford.
+    </div>
+  </div>
+</section>
+
+<section id="timeline" style="background:var(--parchment-2); max-width:none;">
+  <div style="max-width:1100px; margin:0 auto; padding:64px 24px;">
+    <div class="section-head"><span class="section-num mono">03</span><h2>Job-search timeline (NYC + HK)</h2><div class="section-rule"></div></div>
+    <p class="section-note">Late June through October, NYC and HK AM/data running together; HK IB/Markets folded in opportunistically.</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-month mono">LATE JUNE — settle in</div>
+        <div class="tl-title">Week 2 in the office, no recruiting work</div>
+        <ul class="tl-tasks">
+          <li>Settle into JPM AM AI Strategy + ETF APAC project, learn the ropes</li>
+          <li>Notice (don't yet contact) front-office users of your team's AI tools</li>
+          <li>Clarify the end-of-summer deliverable — drives the return-offer decision</li>
+          <li>Submit Point72 NY with real bullets once internship has started (~Jun 20)</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:var(--copper)"></div>
+        <div class="tl-month mono">JULY — outreach + early apps</div>
+        <div class="tl-title">NYC and HK AM/data outreach in parallel</div>
+        <ul class="tl-tasks">
+          <li>Launch outreach — Aladdin, GS tech/AM, Bloomberg, MSCI, LSEG (NYC + HK desks)</li>
+          <li>8am–12:30pm ET window (8pm–12:30am HK) for NYC calls</li>
+          <li>BlackRock full-time opens July — apply early, rolling review</li>
+          <li>Begin light SQL refresh in spare evenings, low intensity</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-month mono">AUGUST — core applications</div>
+        <div class="tl-title">Submit broadly, lock the safety net</div>
+        <ul class="tl-tasks">
+          <li>Submit Tier 1–4 NYC roles as they open, rolling</li>
+          <li>Submit HK AM/data equivalents at the same firms</li>
+          <li>Lock down JPM HK return offer through strong performance</li>
+          <li>Convert networking calls into internal referrals — bypasses cold-application filters</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="background:var(--copper)"></div>
+        <div class="tl-month mono">SEPT–OCT — final sprint</div>
+        <div class="tl-title">Back at BU, interviews land</div>
+        <ul class="tl-tasks">
+          <li>On-campus recruiting, leverage every summer conversation</li>
+          <li>Run the full 2–3 week technical prep before interviews land</li>
+          <li>First and final rounds across NYC and HK tracks</li>
+          <li>Secure an offer in writing, then renege JPM cleanly once locked (Dec/Jan)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="positioning">
+  <div class="section-head"><span class="section-num mono">04</span><h2>Positioning</h2><div class="section-rule"></div></div>
+  <p class="section-note">The answers every conversation will test, on either side of the Pacific. Have these tight before outreach starts.</p>
+
+  <div class="narr-grid">
+    <div class="narr-card">
+      <div class="narr-q"><span class="qmark">"</span>Why are you recruiting externally when you have a JPM AM internship?</div>
+      <div class="narr-a">Lead with the destination, not away from JPM. "My internship has been a great experience and I'd be glad to return, but my long-term goal has always been to build my career at the intersection of AI and investing." Never reveal the renege plan or sound negative about JPM.</div>
+    </div>
+    <div class="narr-card">
+      <div class="narr-q"><span class="qmark">"</span>Why this firm — AI / data / product / ETF roles?</div>
+      <div class="narr-a">Connect your actual work to theirs. "At JPM AM I'm on the AI Strategy team and leading our active ETF expansion across APAC. Aladdin / your platform / your ETF business is exactly where that work happens at scale — I want to build the tools and products investment teams actually rely on."</div>
+    </div>
+    <div class="narr-card">
+      <div class="narr-q"><span class="qmark">"</span>Walk me through your TextileGenesis project.</div>
+      <div class="narr-a">Your strongest concrete story. OCR-based AI workflow matching supplier documents against manually entered data, cut processing time 95%. The lesson: the highest-impact AI is often automating a high-volume manual process, not the most sophisticated model.</div>
+    </div>
+    <div class="narr-card">
+      <div class="narr-q"><span class="qmark">"</span>You're CS + Econ — are you technical?</div>
+      <div class="narr-a">Own the translator identity. "I understand the technical side well enough to know what's feasible, and the business side well enough to know what matters. I'm not trying to be the engineer — I'm the person who bridges them."</div>
+    </div>
+    <div class="narr-card">
+      <div class="narr-q"><span class="qmark">"</span>The sponsorship question on NYC applications.</div>
+      <div class="narr-a">Work authorization: Yes, STEM OPT, 3 years. Sponsorship eventually: Yes, honestly. Verbally: "I'm on STEM OPT so I can work for three years with no sponsorship required, which gives plenty of runway." Doesn't apply at all on the HK track.</div>
+    </div>
+  </div>
+</section>
+
+<section id="tech" style="background:var(--parchment-2); max-width:none;">
+  <div style="max-width:1100px; margin:0 auto; padding:64px 24px;">
+    <div class="section-head"><span class="section-num mono">05</span><h2>Technical prep</h2><div class="section-rule"></div></div>
+    <p class="section-note">The roles in T1–T3 were chosen partly because the bar is <strong>"competent with data tools," not "invert a binary tree under pressure."</strong> Run the focused version over 2–3 weeks closer to interview season — not now.</p>
+
+    <div class="skill-grid">
+      <div class="skill-card">
+        <div class="skill-top"><div class="skill-name">SQL</div><span class="skill-prio pill-good">Highest</span></div>
+        <div class="skill-body">The most tested technical. Know <strong>INNER vs LEFT JOIN</strong> with real examples, GROUP BY, aggregations, WHERE vs HAVING, basic subqueries.</div>
+        <div class="skill-resource">→ DataLemur or StrataScratch, a few hours gets you ready</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top"><div class="skill-name">Excel</div><span class="skill-prio pill-mid">High</span></div>
+        <div class="skill-body">Often a short timed test. Formulas, pivot tables, VLOOKUP / INDEX-MATCH. Bloomberg's test is ~10 minutes of fundamentals plus a couple of dataframe questions.</div>
+        <div class="skill-resource">→ Build a pivot table + lookup from a sample dataset</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top"><div class="skill-name">Python / pandas</div><span class="skill-prio pill-soft">Medium</span></div>
+        <div class="skill-body">Basics only — no algorithms. Read a CSV, filter a dataframe, groupby, merge. Leetcode is for SWE roles you are <strong>not</strong> targeting. GS tech leans more technical if pursued.</div>
+        <div class="skill-resource">→ One weekend on pandas basics</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top"><div class="skill-name">Market & finance awareness</div><span class="skill-prio pill-mid">High</span></div>
+        <div class="skill-body">Matters more than coding for these roles. Know how markets work, what's currently moving them, "why finance," basic valuation concepts.</div>
+        <div class="skill-resource">→ JPM AM Guide to the Markets + daily news</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top"><div class="skill-name">Product / client scenarios</div><span class="skill-prio pill-soft">Medium</span></div>
+        <div class="skill-body">Especially Bloomberg — sales simulations like handling a client wanting to switch to a competitor. Tests communication, not code.</div>
+        <div class="skill-resource">→ 2–3 STAR stories, practice explaining a product simply</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top"><div class="skill-name">HK IB / Markets technicals</div><span class="skill-prio pill-mid">If pursued</span></div>
+        <div class="skill-body">A different, heavier bar — valuation, modeling tests, accounting. Only build this out reactively, if a specific HK IB opportunity becomes live.</div>
+        <div class="skill-resource">→ Prep only on signal, not preemptively</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>The key distinction:</strong> heavy algorithms and data structures are for SWE roles. Derivatives pricing and C++ are for quant roles needing an MS/PhD. Stick to the analyst / data / research / product / ETF tracks across both NYC and HK, and you avoid what would actually cook you.
+    </div>
+  </div>
+</section>
+
+<footer>
+  ARAV CHAWLA · BOSTON UNIVERSITY 2027 · NYC / HK DUAL TRACK · BUILT JUNE 2026
+</footer>
+
+<script>
+function showTrack(track, btn){
+  document.querySelectorAll('.track-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-nyc').classList.toggle('active', track === 'nyc');
+  document.getElementById('panel-hk').classList.toggle('active', track === 'hk');
+}
+</script>
+
+</body>
+</html>
