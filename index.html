@@ -232,9 +232,71 @@
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto;}
   }
+
+  /* ---------- PASSWORD GATE ---------- */
+  #gate{
+    position:fixed; inset:0; z-index:1000;
+    background:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  #gate.hidden{display:none;}
+  .gate-box{
+    width:100%; max-width:360px;
+    text-align:center;
+  }
+  .gate-eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--ivory-mute); margin-bottom:14px;
+  }
+  .gate-title{
+    font-family:'Source Serif 4', serif; font-weight:600;
+    font-size:24px; color:var(--ivory); margin-bottom:24px;
+  }
+  .gate-input{
+    width:100%;
+    font-family:'IBM Plex Mono', monospace; font-size:18px;
+    letter-spacing:0.3em; text-align:center;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--line-dark);
+    color:var(--ivory);
+    padding:14px 12px;
+    border-radius:2px;
+    outline:none;
+  }
+  .gate-input:focus{border-color:var(--teal);}
+  .gate-error{
+    font-family:'IBM Plex Mono', monospace; font-size:12px;
+    color:var(--copper); margin-top:12px; height:16px;
+  }
+  .gate-btn{
+    margin-top:18px;
+    width:100%;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.06em;
+    text-transform:uppercase;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    padding:12px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .gate-btn:hover{background:var(--teal-deep);}
+  body.locked{overflow:hidden;}
 </style>
 </head>
 <body>
+
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-eyebrow">DUAL LISTING · PRIVATE PROSPECTUS</div>
+    <div class="gate-title">Enter access code</div>
+    <input type="password" id="gateInput" class="gate-input" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="······">
+    <div class="gate-error" id="gateError"></div>
+    <button class="gate-btn" onclick="checkPassword()">Unlock</button>
+  </div>
+</div>
 
 <div class="ticker">
   <div class="ticker-inner" id="tickerStrip">
@@ -682,6 +744,38 @@ function showTrack(track, btn){
   document.getElementById('panel-nyc').classList.toggle('active', track === 'nyc');
   document.getElementById('panel-hk').classList.toggle('active', track === 'hk');
 }
+
+const ACCESS_CODE = "192309";
+
+function checkPassword(){
+  const input = document.getElementById('gateInput');
+  const error = document.getElementById('gateError');
+  if(input.value === ACCESS_CODE){
+    document.getElementById('gate').classList.add('hidden');
+    document.body.classList.remove('locked');
+    try{ sessionStorage.setItem('gateUnlocked', '1'); }catch(e){}
+  } else {
+    error.textContent = 'Incorrect code';
+    input.value = '';
+    input.focus();
+  }
+}
+
+document.getElementById('gateInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') checkPassword();
+});
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.body.classList.add('locked');
+  let unlocked = false;
+  try{ unlocked = sessionStorage.getItem('gateUnlocked') === '1'; }catch(e){}
+  if(unlocked){
+    document.getElementById('gate').classList.add('hidden');
+    document.body.classList.remove('locked');
+  } else {
+    document.getElementById('gateInput').focus();
+  }
+});
 </script>
 
 </body>
